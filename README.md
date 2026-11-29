@@ -10,13 +10,11 @@ Per app staat er een kort blok met wat specifiek is voor die app.
 | Support | `https://wds-be.github.io/support/` | **ondersteunings-URL** in de App Store |
 | Engels | `https://wds-be.github.io/en/…` | dezelfde pagina's in het Engels |
 
-## 1. Eerst invullen
+## 1. Gegevens
 
-Zoek en vervang deze plaatshouders in alle `.html`-bestanden:
-
-- `[e-mailadres]`: het e-mailadres voor vragen (bv. een apart adres zoals apps@…)
-- `[naam en rechtsvorm van de zaak]`, `[adres]`, `[nummer]` (ondernemingsnummer)
-- `[datum]`: de datum van vandaag
+Contactadres: wdsbe.apps@gmail.com. Wil je later de naam en rechtsvorm van je zaak, het adres of het
+ondernemingsnummer toevoegen, zet die dan in `privacy/index.html` en `en/privacy/index.html` bij "Wie zijn wij".
+Pas bij elke wijziging van het privacybeleid de datum bovenaan aan.
 
 ## 2. Publiceren op GitHub (eenmalig, ±10 minuten)
 
