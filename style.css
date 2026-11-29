@@ -1,0 +1,61 @@
+:root {
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #121826;
+  --muted: #5b6475;
+  --border: #e2e7f0;
+  --primary: #1b5fd0;
+  --primary-soft: #e6eefc;
+  --ok: #2e9e6a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1320;
+    --card: #171e2e;
+    --text: #e8ecf4;
+    --muted: #9aa4b8;
+    --border: #273047;
+    --primary: #6aa1ff;
+    --primary-soft: #1c2a47;
+    --ok: #4cc28c;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+a { color: var(--primary); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { padding: 20px 0; border-bottom: 1px solid var(--border); background: var(--card); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-weight: 800; font-size: 20px; color: var(--text); text-decoration: none; letter-spacing: -0.3px; }
+.brand span { color: var(--primary); }
+nav { display: flex; gap: 16px; flex-wrap: wrap; font-size: 15px; }
+nav a { text-decoration: none; color: var(--muted); }
+nav a[aria-current] { color: var(--text); font-weight: 600; }
+.lang { font-size: 14px; }
+main { padding: 32px 0 48px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.5px; }
+h2 { font-size: 21px; margin: 32px 0 8px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+.lead { font-size: 18px; color: var(--muted); margin: 0 0 24px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 16px 0; }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0; }
+.principles .card { margin: 0; }
+.principles strong { display: block; margin-bottom: 4px; }
+.principles p { margin: 0; color: var(--muted); font-size: 15px; }
+.app { display: flex; gap: 16px; align-items: flex-start; }
+.app img { width: 72px; height: 72px; border-radius: 16px; flex: none; }
+.app h3 { margin: 0 0 4px; font-size: 19px; }
+.app p { margin: 0 0 10px; color: var(--muted); }
+.links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); text-decoration: none; font-weight: 600; }
+.pill.soon { background: transparent; border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+.small { font-size: 14px; color: var(--muted); }
+ul { padding-left: 22px; }
+li { margin: 4px 0; }
+footer { border-top: 1px solid var(--border); padding: 20px 0 32px; font-size: 14px; color: var(--muted); }
