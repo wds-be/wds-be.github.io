@@ -44,7 +44,7 @@ h2 { font-size: 21px; margin: 32px 0 8px; }
 h3 { font-size: 17px; margin: 20px 0 4px; }
 .lead { font-size: 18px; color: var(--muted); margin: 0 0 24px; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin: 16px 0; }
-.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 24px 0; }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 24px 0; }
 .principles .card { margin: 0; }
 .principles strong { display: block; margin-bottom: 4px; }
 .principles p { margin: 0; color: var(--muted); font-size: 15px; }
