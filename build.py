@@ -1,0 +1,469 @@
+"""
+Maakt alle pagina's van de wds-be-website (5 talen) uit de teksten hieronder.
+
+Gebruik:  python build.py
+Daarna de map committen en pushen; GitHub Pages zet de site binnen een minuut online.
+
+Nieuwe app toevoegen: voeg een item toe aan APPS (met teksten in alle talen) en zet het icoon in img/.
+"""
+import html
+import os
+
+SITE = 'https://apps.wdservices.be'
+EMAIL = 'wdsbe.apps@gmail.com'
+UPDATED = {'nl': '30 november 2026', 'en': '30 November 2026', 'fr': '30 novembre 2026',
+           'de': '30. November 2026', 'es': '30 de noviembre de 2026'}
+
+LANGS = ['nl', 'en', 'fr', 'de', 'es']
+LANG_NAMES = {'nl': 'Nederlands', 'en': 'English', 'fr': 'Français', 'de': 'Deutsch', 'es': 'Español'}
+DPA = {  # gegevensbeschermingsautoriteit (België), per taal
+    'nl': ('Gegevensbeschermingsautoriteit', 'https://www.gegevensbeschermingsautoriteit.be'),
+    'en': ('Belgian Data Protection Authority', 'https://www.dataprotectionauthority.be'),
+    'fr': ('Autorité de protection des données', 'https://www.autoriteprotectiondonnees.be'),
+    'de': ('Datenschutzbehörde (Belgien)', 'https://www.datenschutzbehorde.be'),
+    'es': ('Autoridad de Protección de Datos de Bélgica', 'https://www.dataprotectionauthority.be'),
+}
+
+# ---------------------------------------------------------------- algemene teksten
+T = {
+'nl': dict(
+    nav_apps='Apps', nav_privacy='Privacy', nav_support='Support',
+    home_title='wds-be · gratis, kwaliteit, lokaal',
+    home_desc='wds-be maakt gratis apps van kwaliteit die volledig lokaal werken: geen reclame, geen tracking, alles blijft op je toestel.',
+    hero='Gratis. Kwaliteit. Lokaal.',
+    lead='wds-be maakt verzorgde apps voor Android en iPhone. Ze kosten niets, verzamelen niets over jou en werken volledig op je eigen toestel.',
+    p=[('Gratis', 'Geen prijs, geen abonnement, geen aankopen in de app, geen reclame.'),
+       ('Kwaliteit', 'Eenvoudig in gebruik, grondig getest en nagekeken op veiligheid. Enkel de rechten die echt nodig zijn.'),
+       ('Lokaal', 'Alles blijft op je toestel. Een back-up maak en bewaar je zelf.'),
+       ('Privé', 'Geen account, geen analytics, geen tracking. Wij ontvangen niets van wat je invult.')],
+    ai='Onze apps worden gemaakt met hulp van AI, en door ons getest en nagekeken op veiligheid en privacy.',
+    our_apps='Onze apps', soon_play='Google Play: binnenkort', soon_ios='App Store: binnenkort',
+    priv_title='Privacybeleid', priv_desc='Privacybeleid voor alle apps van wds-be: geen gegevens verzameld, alles blijft op je toestel.',
+    priv_applies='Geldt voor alle apps van wds-be · Laatst bijgewerkt: {date}',
+    priv_short_b='Kort samengevat: onze apps verzamelen geen persoonsgegevens.',
+    priv_short='Er is geen account, geen reclame, geen analytics en geen tracking. Alles wat je in een app invult, blijft op je eigen toestel. Wij ontvangen er niets van en kunnen het dus ook niet bekijken, delen of verkopen.',
+    who_h='Wie zijn wij', who='De apps worden uitgegeven door <strong>wds-be</strong> (België), {email}.',
+    data_h='Wat er met je gegevens gebeurt',
+    data=[('Lokaal bewaard.', 'Wat je invult, wordt enkel op je toestel opgeslagen, in de opslag van de app.'),
+          ('Geen servers van ons.', 'Onze apps sturen niets naar ons. Wij hebben geen database met gebruikers.'),
+          ('Geen derde partijen voor reclame of statistieken.', 'Er zitten geen advertentie-, analytics- of trackingdiensten in onze apps.'),
+          ('Openbare informatie ophalen.', 'Sommige apps halen openbare informatie op (bijvoorbeeld bij Wikipedia). Daarbij sturen ze geen persoonsgegevens mee. Zoals bij elke website ziet die dienst wel het IP-adres van je toestel. Welke diensten een app gebruikt, staat hieronder per app.'),
+          ('Delen doe je zelf.', 'Als een app iets laat delen (bijvoorbeeld een bericht of een back-upbestand), kies jij met wie en via welke app. Dat valt onder het beleid van de app die je daarvoor kiest.')],
+    backup_h='Back-up: jouw verantwoordelijkheid',
+    backup='Omdat wij niets bewaren, kunnen wij je gegevens niet terugzetten als je toestel verloren gaat of als je de app verwijdert. Maak daarom zelf geregeld een back-up met de functie in de app, en bewaar dat bestand op een plek die jij kiest (bijvoorbeeld Google Drive, iCloud of je computer). Op Android kan het besturingssysteem app-gegevens ook meenemen in je eigen Google-back-up; dat regel je in de instellingen van je toestel.',
+    perm_h='Rechten van het toestel',
+    perm='Onze apps vragen enkel de rechten die nodig zijn om te werken. Ze vragen geen toegang tot je locatie, contacten, camera of microfoon, tenzij dat hieronder bij een app uitdrukkelijk staat en je er zelf toestemming voor geeft.',
+    kids_h='Kinderen', kids='Onze apps zijn niet speciaal voor kinderen gemaakt en verzamelen van niemand persoonsgegevens.',
+    del_h='Je gegevens verwijderen', dele='Verwijder de gegevens in de app zelf, of verwijder de app. Bij ons is er niets te verwijderen.',
+    rights_h='Je rechten (AVG/GDPR)',
+    rights='Omdat wij geen persoonsgegevens van je verwerken, hebben wij ook niets om in te zien, te verbeteren of te wissen. Heb je toch een vraag, mail dan naar {email}. Je kan ook altijd een klacht indienen bij de {dpa}.',
+    change_h='Wijzigingen', change='Passen we dit beleid aan, dan vind je de nieuwe versie altijd op deze pagina, met de datum bovenaan.',
+    per_app='Per app',
+    sup_title='Support', sup_desc='Hulp en contact voor de apps van wds-be.',
+    sup_lead='Een vraag, een fout gevonden of een idee? Mail naar {email} en vermeld welke app en welk toestel je gebruikt.',
+    faq_h='Veelgestelde vragen',
+    faq=[('Hoe zet ik mijn gegevens over naar een nieuwe gsm?', 'Maak in de app een back-up (meestal via Instellingen), bewaar het bestand bijvoorbeeld in Google Drive of iCloud, installeer de app op je nieuwe toestel en zet daar de back-up terug.'),
+         ('Kunnen jullie mijn gegevens terugzetten?', 'Nee. Onze apps sturen niets naar ons, dus wij hebben geen kopie. Maak daarom zelf geregeld een back-up.'),
+         ('Waarom is de app gratis?', 'Omdat we eenvoudige, nuttige apps willen maken zonder reclame en zonder je gegevens te gebruiken.')],
+),
+'en': dict(
+    nav_apps='Apps', nav_privacy='Privacy', nav_support='Support',
+    home_title='wds-be · free, quality, local',
+    home_desc='wds-be makes free, high-quality apps that run entirely on your device: no ads, no tracking.',
+    hero='Free. Quality. Local.',
+    lead='wds-be makes carefully built apps for Android and iPhone. They cost nothing, collect nothing about you and run entirely on your own device.',
+    p=[('Free', 'No price, no subscription, no in-app purchases, no ads.'),
+       ('Quality', 'Easy to use, thoroughly tested and checked for security. Only the permissions that are really needed.'),
+       ('Local', 'Everything stays on your device. You make and keep your own backup.'),
+       ('Private', 'No account, no analytics, no tracking. We receive nothing you enter.')],
+    ai='Our apps are built with the help of AI, then tested and checked by us for security and privacy.',
+    our_apps='Our apps', soon_play='Google Play: coming soon', soon_ios='App Store: coming soon',
+    priv_title='Privacy policy', priv_desc='Privacy policy for all wds-be apps: no data collected, everything stays on your device.',
+    priv_applies='Applies to all wds-be apps · Last updated: {date}',
+    priv_short_b='In short: our apps collect no personal data.',
+    priv_short='There is no account, no advertising, no analytics and no tracking. Everything you enter in an app stays on your own device. We receive none of it, so we cannot view, share or sell it.',
+    who_h='Who we are', who='The apps are published by <strong>wds-be</strong> (Belgium), {email}.',
+    data_h='What happens to your data',
+    data=[('Stored locally.', "What you enter is only saved on your device, in the app's storage."),
+          ('No servers of ours.', 'Our apps send nothing to us. We have no user database.'),
+          ('No third parties for ads or statistics.', 'Our apps contain no advertising, analytics or tracking services.'),
+          ('Fetching public information.', "Some apps fetch public information (for example from Wikipedia). No personal data is sent. As with any website, that service does see your device's IP address. The services each app uses are listed below."),
+          ('You decide what to share.', "When an app lets you share something (such as a message or a backup file), you choose who with and through which app. That app's policy then applies.")],
+    backup_h='Backup: your responsibility',
+    backup="Because we store nothing, we cannot restore your data if you lose your device or delete the app. Make a backup regularly with the app's backup feature and keep that file somewhere you choose (for example Google Drive, iCloud or your computer). On Android, the operating system may also include app data in your own Google backup; you control this in your device settings.",
+    perm_h='Device permissions',
+    perm='Our apps only request the permissions they need to work. They do not request access to your location, contacts, camera or microphone unless explicitly stated for an app below and you give permission yourself.',
+    kids_h='Children', kids='Our apps are not specifically made for children and collect no personal data from anyone.',
+    del_h='Deleting your data', dele='Delete the data in the app itself, or delete the app. There is nothing to delete on our side.',
+    rights_h='Your rights (GDPR)',
+    rights='Because we do not process your personal data, we have nothing to access, correct or erase. If you still have a question, email {email}. You can always lodge a complaint with the {dpa}.',
+    change_h='Changes', change='If we change this policy, the new version will always be on this page, with the date at the top.',
+    per_app='Per app',
+    sup_title='Support', sup_desc='Help and contact for wds-be apps.',
+    sup_lead='A question, a bug or an idea? Email {email} and mention which app and device you use.',
+    faq_h='Frequently asked questions',
+    faq=[('How do I move my data to a new phone?', 'Make a backup in the app (usually under Settings), save the file in for example Google Drive or iCloud, install the app on your new device and restore the backup there.'),
+         ('Can you restore my data?', 'No. Our apps send nothing to us, so we have no copy. Please make a backup regularly.'),
+         ('Why is the app free?', 'Because we want to make simple, useful apps without ads and without using your data.')],
+),
+'fr': dict(
+    nav_apps='Apps', nav_privacy='Confidentialité', nav_support='Support',
+    home_title='wds-be · gratuit, qualité, local',
+    home_desc='wds-be crée des apps gratuites et de qualité qui fonctionnent entièrement sur votre appareil : sans publicité, sans pistage.',
+    hero='Gratuit. Qualité. Local.',
+    lead='wds-be crée des apps soignées pour Android et iPhone. Elles ne coûtent rien, ne collectent rien sur vous et fonctionnent entièrement sur votre appareil.',
+    p=[('Gratuit', 'Pas de prix, pas d’abonnement, pas d’achats intégrés, pas de publicité.'),
+       ('Qualité', 'Simples à utiliser, testées en profondeur et vérifiées pour la sécurité. Uniquement les autorisations vraiment nécessaires.'),
+       ('Local', 'Tout reste sur votre appareil. Vous faites et conservez vous-même votre sauvegarde.'),
+       ('Privé', 'Pas de compte, pas d’analytics, pas de pistage. Nous ne recevons rien de ce que vous saisissez.')],
+    ai='Nos apps sont créées avec l’aide de l’IA, puis testées et vérifiées par nous pour la sécurité et la confidentialité.',
+    our_apps='Nos apps', soon_play='Google Play : bientôt', soon_ios='App Store : bientôt',
+    priv_title='Politique de confidentialité', priv_desc='Politique de confidentialité de toutes les apps wds-be : aucune donnée collectée, tout reste sur votre appareil.',
+    priv_applies='S’applique à toutes les apps wds-be · Dernière mise à jour : {date}',
+    priv_short_b='En bref : nos apps ne collectent aucune donnée personnelle.',
+    priv_short='Pas de compte, pas de publicité, pas d’analytics et pas de pistage. Tout ce que vous saisissez reste sur votre appareil. Nous n’en recevons rien et ne pouvons donc ni le consulter, ni le partager, ni le vendre.',
+    who_h='Qui sommes-nous', who='Les apps sont publiées par <strong>wds-be</strong> (Belgique), {email}.',
+    data_h='Ce qu’il advient de vos données',
+    data=[('Enregistrées localement.', 'Ce que vous saisissez est uniquement enregistré sur votre appareil, dans le stockage de l’app.'),
+          ('Aucun serveur chez nous.', 'Nos apps ne nous envoient rien. Nous n’avons aucune base de données d’utilisateurs.'),
+          ('Aucun tiers pour la publicité ou les statistiques.', 'Nos apps ne contiennent aucun service de publicité, d’analytics ou de pistage.'),
+          ('Informations publiques.', 'Certaines apps récupèrent des informations publiques (par exemple sur Wikipédia), sans envoyer de données personnelles. Comme pour tout site web, ce service voit l’adresse IP de votre appareil. Les services utilisés par chaque app sont indiqués ci-dessous.'),
+          ('Vous décidez de ce que vous partagez.', 'Quand une app permet de partager quelque chose (un message ou un fichier de sauvegarde), vous choisissez avec qui et via quelle app. La politique de cette app s’applique alors.')],
+    backup_h='Sauvegarde : votre responsabilité',
+    backup='Comme nous ne conservons rien, nous ne pouvons pas restaurer vos données si vous perdez votre appareil ou supprimez l’app. Faites donc régulièrement une sauvegarde avec la fonction de l’app et gardez ce fichier où vous le souhaitez (par exemple Google Drive, iCloud ou votre ordinateur). Sur Android, le système peut aussi inclure les données de l’app dans votre propre sauvegarde Google ; vous le réglez dans les paramètres de votre appareil.',
+    perm_h='Autorisations de l’appareil',
+    perm='Nos apps ne demandent que les autorisations nécessaires à leur fonctionnement. Elles ne demandent pas l’accès à votre position, vos contacts, votre caméra ou votre micro, sauf mention explicite ci-dessous et avec votre accord.',
+    kids_h='Enfants', kids='Nos apps ne sont pas spécialement conçues pour les enfants et ne collectent de données personnelles de personne.',
+    del_h='Supprimer vos données', dele='Supprimez les données dans l’app elle-même, ou supprimez l’app. Il n’y a rien à supprimer chez nous.',
+    rights_h='Vos droits (RGPD)',
+    rights='Comme nous ne traitons pas vos données personnelles, nous n’avons rien à consulter, corriger ou effacer. Pour toute question, écrivez à {email}. Vous pouvez toujours introduire une plainte auprès de l’{dpa}.',
+    change_h='Modifications', change='Si nous modifions cette politique, la nouvelle version se trouvera toujours sur cette page, avec la date en haut.',
+    per_app='Par app',
+    sup_title='Support', sup_desc='Aide et contact pour les apps wds-be.',
+    sup_lead='Une question, un bug ou une idée ? Écrivez à {email} en précisant l’app et l’appareil que vous utilisez.',
+    faq_h='Questions fréquentes',
+    faq=[('Comment transférer mes données vers un nouveau téléphone ?', 'Faites une sauvegarde dans l’app (généralement dans Réglages), enregistrez le fichier par exemple dans Google Drive ou iCloud, installez l’app sur votre nouvel appareil et restaurez-y la sauvegarde.'),
+         ('Pouvez-vous restaurer mes données ?', 'Non. Nos apps ne nous envoient rien, nous n’en avons donc aucune copie. Faites régulièrement une sauvegarde.'),
+         ('Pourquoi l’app est-elle gratuite ?', 'Parce que nous voulons créer des apps simples et utiles, sans publicité et sans utiliser vos données.')],
+),
+'de': dict(
+    nav_apps='Apps', nav_privacy='Datenschutz', nav_support='Support',
+    home_title='wds-be · kostenlos, hochwertig, lokal',
+    home_desc='wds-be entwickelt kostenlose, hochwertige Apps, die komplett auf deinem Gerät laufen: keine Werbung, kein Tracking.',
+    hero='Kostenlos. Hochwertig. Lokal.',
+    lead='wds-be entwickelt sorgfältig gebaute Apps für Android und iPhone. Sie kosten nichts, sammeln nichts über dich und laufen komplett auf deinem Gerät.',
+    p=[('Kostenlos', 'Kein Preis, kein Abo, keine In-App-Käufe, keine Werbung.'),
+       ('Qualität', 'Einfach zu bedienen, gründlich getestet und auf Sicherheit geprüft. Nur die Berechtigungen, die wirklich nötig sind.'),
+       ('Lokal', 'Alles bleibt auf deinem Gerät. Eine Sicherung erstellst und bewahrst du selbst.'),
+       ('Privat', 'Kein Konto, keine Analyse, kein Tracking. Wir erhalten nichts von dem, was du eingibst.')],
+    ai='Unsere Apps entstehen mit Hilfe von KI und werden von uns auf Sicherheit und Datenschutz getestet und geprüft.',
+    our_apps='Unsere Apps', soon_play='Google Play: demnächst', soon_ios='App Store: demnächst',
+    priv_title='Datenschutzerklärung', priv_desc='Datenschutzerklärung für alle Apps von wds-be: keine Daten gesammelt, alles bleibt auf deinem Gerät.',
+    priv_applies='Gilt für alle Apps von wds-be · Zuletzt aktualisiert: {date}',
+    priv_short_b='Kurz gesagt: Unsere Apps sammeln keine personenbezogenen Daten.',
+    priv_short='Es gibt kein Konto, keine Werbung, keine Analyse und kein Tracking. Alles, was du in einer App eingibst, bleibt auf deinem Gerät. Wir erhalten davon nichts und können es daher weder einsehen noch weitergeben oder verkaufen.',
+    who_h='Wer wir sind', who='Die Apps werden von <strong>wds-be</strong> (Belgien) herausgegeben, {email}.',
+    data_h='Was mit deinen Daten passiert',
+    data=[('Lokal gespeichert.', 'Was du eingibst, wird nur auf deinem Gerät im Speicher der App gespeichert.'),
+          ('Keine eigenen Server.', 'Unsere Apps senden uns nichts. Wir haben keine Benutzerdatenbank.'),
+          ('Keine Dritten für Werbung oder Statistiken.', 'In unseren Apps gibt es keine Werbe-, Analyse- oder Tracking-Dienste.'),
+          ('Öffentliche Informationen abrufen.', 'Manche Apps rufen öffentliche Informationen ab (zum Beispiel von Wikipedia). Dabei werden keine personenbezogenen Daten gesendet. Wie bei jeder Website sieht dieser Dienst die IP-Adresse deines Geräts. Welche Dienste eine App nutzt, steht unten bei der jeweiligen App.'),
+          ('Teilen entscheidest du.', 'Wenn eine App etwas teilen lässt (etwa eine Nachricht oder eine Sicherungsdatei), wählst du, mit wem und über welche App. Dann gilt die Richtlinie dieser App.')],
+    backup_h='Sicherung: deine Verantwortung',
+    backup='Da wir nichts speichern, können wir deine Daten nicht wiederherstellen, wenn du dein Gerät verlierst oder die App löschst. Erstelle daher regelmäßig eine Sicherung mit der Funktion in der App und bewahre die Datei an einem Ort deiner Wahl auf (zum Beispiel Google Drive, iCloud oder dein Computer). Unter Android kann das System App-Daten auch in deine eigene Google-Sicherung aufnehmen; das stellst du in den Einstellungen deines Geräts ein.',
+    perm_h='Geräteberechtigungen',
+    perm='Unsere Apps fragen nur die Berechtigungen an, die sie zum Funktionieren brauchen. Sie fragen keinen Zugriff auf Standort, Kontakte, Kamera oder Mikrofon an, es sei denn, das steht unten ausdrücklich bei einer App und du stimmst selbst zu.',
+    kids_h='Kinder', kids='Unsere Apps sind nicht speziell für Kinder gemacht und sammeln von niemandem personenbezogene Daten.',
+    del_h='Deine Daten löschen', dele='Lösche die Daten in der App selbst oder lösche die App. Bei uns gibt es nichts zu löschen.',
+    rights_h='Deine Rechte (DSGVO)',
+    rights='Da wir keine personenbezogenen Daten von dir verarbeiten, haben wir nichts einzusehen, zu berichtigen oder zu löschen. Hast du trotzdem eine Frage, schreibe an {email}. Du kannst dich jederzeit bei der {dpa} beschweren.',
+    change_h='Änderungen', change='Ändern wir diese Erklärung, findest du die neue Version immer auf dieser Seite, mit dem Datum oben.',
+    per_app='Pro App',
+    sup_title='Support', sup_desc='Hilfe und Kontakt für die Apps von wds-be.',
+    sup_lead='Eine Frage, ein Fehler oder eine Idee? Schreibe an {email} und nenne die App und dein Gerät.',
+    faq_h='Häufige Fragen',
+    faq=[('Wie übertrage ich meine Daten auf ein neues Handy?', 'Erstelle in der App eine Sicherung (meist unter Einstellungen), speichere die Datei zum Beispiel in Google Drive oder iCloud, installiere die App auf dem neuen Gerät und stelle dort die Sicherung wieder her.'),
+         ('Könnt ihr meine Daten wiederherstellen?', 'Nein. Unsere Apps senden uns nichts, daher haben wir keine Kopie. Erstelle bitte regelmäßig eine Sicherung.'),
+         ('Warum ist die App kostenlos?', 'Weil wir einfache, nützliche Apps ohne Werbung und ohne Nutzung deiner Daten machen wollen.')],
+),
+'es': dict(
+    nav_apps='Apps', nav_privacy='Privacidad', nav_support='Soporte',
+    home_title='wds-be · gratis, calidad, local',
+    home_desc='wds-be crea apps gratuitas y de calidad que funcionan totalmente en tu dispositivo: sin anuncios ni rastreo.',
+    hero='Gratis. Calidad. Local.',
+    lead='wds-be crea apps cuidadas para Android y iPhone. No cuestan nada, no recopilan nada sobre ti y funcionan totalmente en tu dispositivo.',
+    p=[('Gratis', 'Sin precio, sin suscripción, sin compras en la app, sin anuncios.'),
+       ('Calidad', 'Fáciles de usar, probadas a fondo y revisadas en seguridad. Solo los permisos realmente necesarios.'),
+       ('Local', 'Todo se queda en tu dispositivo. La copia de seguridad la haces y guardas tú.'),
+       ('Privado', 'Sin cuenta, sin analíticas, sin rastreo. No recibimos nada de lo que introduces.')],
+    ai='Nuestras apps se crean con ayuda de IA y las probamos y revisamos nosotros en seguridad y privacidad.',
+    our_apps='Nuestras apps', soon_play='Google Play: próximamente', soon_ios='App Store: próximamente',
+    priv_title='Política de privacidad', priv_desc='Política de privacidad de todas las apps de wds-be: no se recopilan datos, todo se queda en tu dispositivo.',
+    priv_applies='Se aplica a todas las apps de wds-be · Última actualización: {date}',
+    priv_short_b='En resumen: nuestras apps no recopilan datos personales.',
+    priv_short='No hay cuenta, ni publicidad, ni analíticas, ni rastreo. Todo lo que introduces en una app se queda en tu dispositivo. No recibimos nada, así que no podemos verlo, compartirlo ni venderlo.',
+    who_h='Quiénes somos', who='Las apps las publica <strong>wds-be</strong> (Bélgica), {email}.',
+    data_h='Qué pasa con tus datos',
+    data=[('Guardados localmente.', 'Lo que introduces solo se guarda en tu dispositivo, en el almacenamiento de la app.'),
+          ('Sin servidores propios.', 'Nuestras apps no nos envían nada. No tenemos base de datos de usuarios.'),
+          ('Sin terceros para publicidad o estadísticas.', 'Nuestras apps no contienen servicios de publicidad, analíticas ni rastreo.'),
+          ('Información pública.', 'Algunas apps obtienen información pública (por ejemplo de Wikipedia) sin enviar datos personales. Como en cualquier sitio web, ese servicio ve la dirección IP de tu dispositivo. Los servicios que usa cada app se indican más abajo.'),
+          ('Tú decides qué compartir.', 'Cuando una app permite compartir algo (un mensaje o un archivo de copia de seguridad), eliges con quién y con qué app. Entonces se aplica la política de esa app.')],
+    backup_h='Copia de seguridad: tu responsabilidad',
+    backup='Como no guardamos nada, no podemos recuperar tus datos si pierdes el dispositivo o borras la app. Haz una copia de seguridad con regularidad con la función de la app y guarda ese archivo donde quieras (por ejemplo Google Drive, iCloud o tu ordenador). En Android, el sistema también puede incluir los datos de la app en tu propia copia de Google; lo controlas en los ajustes del dispositivo.',
+    perm_h='Permisos del dispositivo',
+    perm='Nuestras apps solo piden los permisos que necesitan para funcionar. No piden acceso a tu ubicación, contactos, cámara o micrófono, salvo que se indique expresamente abajo para una app y tú lo autorices.',
+    kids_h='Niños', kids='Nuestras apps no están hechas especialmente para niños y no recopilan datos personales de nadie.',
+    del_h='Borrar tus datos', dele='Borra los datos en la propia app o elimina la app. No hay nada que borrar por nuestra parte.',
+    rights_h='Tus derechos (RGPD)',
+    rights='Como no tratamos tus datos personales, no tenemos nada que consultar, corregir o borrar. Si aun así tienes una pregunta, escribe a {email}. Siempre puedes presentar una reclamación ante la {dpa}.',
+    change_h='Cambios', change='Si cambiamos esta política, la nueva versión estará siempre en esta página, con la fecha arriba.',
+    per_app='Por app',
+    sup_title='Soporte', sup_desc='Ayuda y contacto para las apps de wds-be.',
+    sup_lead='¿Una pregunta, un error o una idea? Escribe a {email} e indica qué app y qué dispositivo usas.',
+    faq_h='Preguntas frecuentes',
+    faq=[('¿Cómo paso mis datos a un móvil nuevo?', 'Haz una copia de seguridad en la app (normalmente en Ajustes), guarda el archivo por ejemplo en Google Drive o iCloud, instala la app en el nuevo dispositivo y restaura allí la copia.'),
+         ('¿Podéis recuperar mis datos?', 'No. Nuestras apps no nos envían nada, así que no tenemos ninguna copia. Haz copias de seguridad con regularidad.'),
+         ('¿Por qué es gratis la app?', 'Porque queremos crear apps sencillas y útiles, sin anuncios y sin usar tus datos.')],
+),
+}
+
+# ---------------------------------------------------------------- apps
+APPS = [
+    dict(
+        id='travelpin', name='TravelPin', icon='img/travelpin.png',
+        desc={
+            'nl': 'Hou bij welke landen, hoofdsteden, wereldwonderen en gebieden je al bezocht, en zie al je reizen op één kaart.',
+            'en': "Track the countries, capitals, world wonders and territories you've visited, and see all your travels on one map.",
+            'fr': 'Gardez la trace des pays, capitales, merveilles du monde et territoires visités, et voyez tous vos voyages sur une carte.',
+            'de': 'Halte fest, welche Länder, Hauptstädte, Weltwunder und Gebiete du besucht hast, und sieh alle Reisen auf einer Karte.',
+            'es': 'Registra los países, capitales, maravillas del mundo y territorios que has visitado y ve todos tus viajes en un mapa.',
+        },
+        privacy={
+            'nl': ['<strong>Wat je invult</strong> (namen van personen, bezochte plaatsen, datums, notities, wenslijst, vrienden) blijft op je toestel.',
+                   '<strong>Wikipedia en Wikimedia Commons</strong> (Wikimedia Foundation): voor uitleg en foto\'s bij plaatsen. Er gaan geen persoonsgegevens mee. Zie het <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">privacybeleid van Wikimedia</a>.',
+                   '<strong>Google Maps</strong>: enkel als je zelf op "Open in Google Maps" tikt. Dan geldt het privacybeleid van Google.',
+                   '<strong>Deel mijn reizen</strong>: maakt een bericht met de naam van de persoon en de bezochte plaatsen (geen datums of notities). Jij kiest met wie je het deelt.',
+                   '<strong>Rechten</strong>: internet en trillen (voor een korte tik als je iets aanduidt).'],
+            'en': ['<strong>What you enter</strong> (names of people, visited places, dates, notes, wish list, friends) stays on your device.',
+                   '<strong>Wikipedia and Wikimedia Commons</strong> (Wikimedia Foundation): for descriptions and photos of places. No personal data is sent. See the <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Wikimedia privacy policy</a>.',
+                   '<strong>Google Maps</strong>: only when you tap "Open in Google Maps" yourself. Google\'s privacy policy then applies.',
+                   '<strong>Share my travels</strong>: creates a message with the person\'s name and visited places (no dates or notes). You choose who to share it with.',
+                   '<strong>Permissions</strong>: internet and vibration (for a short tap when you mark something).'],
+            'fr': ['<strong>Ce que vous saisissez</strong> (noms des personnes, lieux visités, dates, notes, liste d\'envies, amis) reste sur votre appareil.',
+                   '<strong>Wikipédia et Wikimedia Commons</strong> (Wikimedia Foundation) : pour les descriptions et photos des lieux. Aucune donnée personnelle n\'est envoyée. Voir la <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">politique de confidentialité de Wikimedia</a>.',
+                   '<strong>Google Maps</strong> : uniquement si vous touchez vous-même « Ouvrir dans Google Maps ». La politique de Google s\'applique alors.',
+                   '<strong>Partager mes voyages</strong> : crée un message avec le nom de la personne et les lieux visités (sans dates ni notes). Vous choisissez avec qui le partager.',
+                   '<strong>Autorisations</strong> : internet et vibration (pour un léger retour quand vous cochez quelque chose).'],
+            'de': ['<strong>Was du eingibst</strong> (Namen von Personen, besuchte Orte, Daten, Notizen, Wunschliste, Freunde) bleibt auf deinem Gerät.',
+                   '<strong>Wikipedia und Wikimedia Commons</strong> (Wikimedia Foundation): für Beschreibungen und Fotos von Orten. Es werden keine personenbezogenen Daten gesendet. Siehe die <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">Datenschutzrichtlinie von Wikimedia</a>.',
+                   '<strong>Google Maps</strong>: nur wenn du selbst auf „In Google Maps öffnen" tippst. Dann gilt die Datenschutzerklärung von Google.',
+                   '<strong>Meine Reisen teilen</strong>: erstellt eine Nachricht mit dem Namen der Person und den besuchten Orten (keine Daten oder Notizen). Du wählst, mit wem du sie teilst.',
+                   '<strong>Berechtigungen</strong>: Internet und Vibration (für ein kurzes Feedback beim Markieren).'],
+            'es': ['<strong>Lo que introduces</strong> (nombres de personas, lugares visitados, fechas, notas, lista de deseos, amigos) se queda en tu dispositivo.',
+                   '<strong>Wikipedia y Wikimedia Commons</strong> (Wikimedia Foundation): para descripciones y fotos de lugares. No se envían datos personales. Consulta la <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy">política de privacidad de Wikimedia</a>.',
+                   '<strong>Google Maps</strong>: solo si tocas tú «Abrir en Google Maps». Entonces se aplica la política de Google.',
+                   '<strong>Compartir mis viajes</strong>: crea un mensaje con el nombre de la persona y los lugares visitados (sin fechas ni notas). Tú eliges con quién compartirlo.',
+                   '<strong>Permisos</strong>: internet y vibración (para una breve respuesta al marcar algo).'],
+        },
+        support={
+            'nl': ['<strong>Back-up:</strong> Instellingen → Back-up maken / Back-up terugzetten.',
+                   '<strong>Uitleg of foto ontbreekt:</strong> die komt van Wikipedia en heeft internet nodig.',
+                   '<strong>Reizen vergelijken:</strong> Instellingen → Deel mijn reizen. Je vriend plakt het bericht in zijn of haar app.'],
+            'en': ['<strong>Backup:</strong> Settings → Make backup / Restore backup.',
+                   '<strong>Description or photo missing:</strong> these come from Wikipedia and need an internet connection.',
+                   '<strong>Compare travels:</strong> Settings → Share my travels. Your friend pastes the message into their app.'],
+            'fr': ['<strong>Sauvegarde :</strong> Réglages → Créer une sauvegarde / Restaurer une sauvegarde.',
+                   '<strong>Description ou photo manquante :</strong> elles viennent de Wikipédia et nécessitent internet.',
+                   '<strong>Comparer des voyages :</strong> Réglages → Partager mes voyages. Votre ami colle le message dans son app.'],
+            'de': ['<strong>Sicherung:</strong> Einstellungen → Sicherung erstellen / Sicherung wiederherstellen.',
+                   '<strong>Beschreibung oder Foto fehlt:</strong> diese kommen von Wikipedia und brauchen Internet.',
+                   '<strong>Reisen vergleichen:</strong> Einstellungen → Meine Reisen teilen. Dein Freund fügt die Nachricht in seine App ein.'],
+            'es': ['<strong>Copia de seguridad:</strong> Ajustes → Crear copia / Restaurar copia.',
+                   '<strong>Falta la descripción o la foto:</strong> vienen de Wikipedia y necesitan internet.',
+                   '<strong>Comparar viajes:</strong> Ajustes → Compartir mis viajes. Tu amigo pega el mensaje en su app.'],
+        },
+    ),
+    dict(
+        id='dartmetrics', name='DartMetrics', icon='img/dartmetrics.png',
+        desc={
+            'nl': 'Scorebord voor darts: X01, Cricket, Killer en Around the Clock. Tik op het dartbord, volg je statistieken en deel de uitslag.',
+            'en': 'Darts scoreboard: X01, Cricket, Killer and Around the Clock. Tap the dartboard, follow your statistics and share the result.',
+            'fr': 'Tableau de score pour fléchettes : X01, Cricket, Killer et Around the Clock. Touchez la cible, suivez vos statistiques et partagez le résultat.',
+            'de': 'Darts-Scoreboard: X01, Cricket, Killer und Around the Clock. Tippe auf die Dartscheibe, verfolge deine Statistiken und teile das Ergebnis.',
+            'es': 'Marcador de dardos: X01, Cricket, Killer y Around the Clock. Toca la diana, sigue tus estadísticas y comparte el resultado.',
+        },
+        privacy={
+            'nl': ['<strong>Geen internet.</strong> DartMetrics maakt geen enkele internetverbinding; de app heeft daar zelfs geen toestemming voor.',
+                   '<strong>Wat je invult</strong> (namen van spelers, spellen, worpen, historiek en statistieken) blijft op je toestel.',
+                   '<strong>Uitslag delen</strong>: maakt een bericht met de uitslag en statistieken. Jij kiest met wie en via welke app je het deelt.',
+                   '<strong>Rechten</strong>: enkel trillen (voor een korte tik bij het ingeven).'],
+            'en': ['<strong>No internet.</strong> DartMetrics makes no internet connection at all; the app does not even have permission to.',
+                   '<strong>What you enter</strong> (player names, games, throws, history and statistics) stays on your device.',
+                   '<strong>Share result</strong>: creates a message with the result and statistics. You choose who with and through which app.',
+                   '<strong>Permissions</strong>: vibration only (for a short tap when entering throws).'],
+            'fr': ['<strong>Pas d\'internet.</strong> DartMetrics n\'établit aucune connexion internet ; l\'app n\'en a même pas l\'autorisation.',
+                   '<strong>Ce que vous saisissez</strong> (noms des joueurs, parties, lancers, historique et statistiques) reste sur votre appareil.',
+                   '<strong>Partager le résultat</strong> : crée un message avec le résultat et les statistiques. Vous choisissez avec qui et via quelle app.',
+                   '<strong>Autorisations</strong> : uniquement la vibration (pour un léger retour lors de la saisie).'],
+            'de': ['<strong>Kein Internet.</strong> DartMetrics baut keinerlei Internetverbindung auf; die App hat dafür nicht einmal die Berechtigung.',
+                   '<strong>Was du eingibst</strong> (Spielernamen, Spiele, Würfe, Verlauf und Statistiken) bleibt auf deinem Gerät.',
+                   '<strong>Ergebnis teilen</strong>: erstellt eine Nachricht mit Ergebnis und Statistiken. Du wählst, mit wem und über welche App.',
+                   '<strong>Berechtigungen</strong>: nur Vibration (für ein kurzes Feedback bei der Eingabe).'],
+            'es': ['<strong>Sin internet.</strong> DartMetrics no realiza ninguna conexión a internet; la app ni siquiera tiene permiso para ello.',
+                   '<strong>Lo que introduces</strong> (nombres de jugadores, partidas, lanzamientos, historial y estadísticas) se queda en tu dispositivo.',
+                   '<strong>Compartir resultado</strong>: crea un mensaje con el resultado y las estadísticas. Tú eliges con quién y con qué app.',
+                   '<strong>Permisos</strong>: solo vibración (para una breve respuesta al introducir lanzamientos).'],
+        },
+        support={
+            'nl': ['<strong>Back-up:</strong> Instellingen → Back-up maken / Back-up terugzetten.',
+                   '<strong>Fout ingegeven?</strong> Tik op "ongedaan maken"; de stand wordt opnieuw berekend.',
+                   '<strong>Uitslag delen:</strong> na een spel of via de historiek, bijvoorbeeld naar WhatsApp.'],
+            'en': ['<strong>Backup:</strong> Settings → Make backup / Restore backup.',
+                   '<strong>Entered something wrong?</strong> Tap "undo"; the score is recalculated.',
+                   '<strong>Share result:</strong> after a game or from the history, for example to WhatsApp.'],
+            'fr': ['<strong>Sauvegarde :</strong> Réglages → Créer une sauvegarde / Restaurer une sauvegarde.',
+                   '<strong>Erreur de saisie ?</strong> Touchez « annuler » ; le score est recalculé.',
+                   '<strong>Partager le résultat :</strong> après une partie ou depuis l\'historique, par exemple vers WhatsApp.'],
+            'de': ['<strong>Sicherung:</strong> Einstellungen → Sicherung erstellen / Sicherung wiederherstellen.',
+                   '<strong>Falsch eingegeben?</strong> Tippe auf „Rückgängig"; der Spielstand wird neu berechnet.',
+                   '<strong>Ergebnis teilen:</strong> nach einem Spiel oder über den Verlauf, zum Beispiel per WhatsApp.'],
+            'es': ['<strong>Copia de seguridad:</strong> Ajustes → Crear copia / Restaurar copia.',
+                   '<strong>¿Te equivocaste?</strong> Toca «deshacer»; el marcador se recalcula.',
+                   '<strong>Compartir resultado:</strong> tras una partida o desde el historial, por ejemplo por WhatsApp.'],
+        },
+    ),
+]
+
+# ---------------------------------------------------------------- opbouw
+PRINCIPLE_ICONS = [  # eenvoudige lijniconen (geen emoji)
+    '<path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>',
+    '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/>',
+    '<rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18h2"/>',
+    '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+]
+
+
+def base(lang: str) -> str:
+    return '/' if lang == 'nl' else f'/{lang}/'
+
+
+def page(lang, section, title, desc, body):
+    t = T[lang]
+    sub = {'home': '', 'privacy': 'privacy/', 'support': 'support/'}[section]
+    nav = ''.join(
+        f'<a href="{base(lang)}{s}"{" aria-current=\"page\"" if section == k else ""}>{t[n]}</a>'
+        for k, s, n in [('home', '', 'nav_apps'), ('privacy', 'privacy/', 'nav_privacy'), ('support', 'support/', 'nav_support')])
+    langs = ''.join(
+        f'<option value="{base(l)}{sub}"{" selected" if l == lang else ""}>{LANG_NAMES[l]}</option>' for l in LANGS)
+    alternates = ''.join(f'<link rel="alternate" hreflang="{l}" href="{SITE}{base(l)}{sub}">' for l in LANGS)
+    return f'''<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="{SITE}{base(lang)}{sub}">
+{alternates}
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/img/travelpin.png">
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="{base(lang)}">wds<span>-be</span></a>
+  <nav>{nav}
+    <select class="lang" aria-label="Language" onchange="location.href=this.value">{langs}</select>
+  </nav>
+</div></header>
+<main><div class="wrap">
+{body}
+</div></main>
+<footer><div class="wrap">wds-be · <a href="mailto:{EMAIL}">{EMAIL}</a></div></footer>
+</body>
+</html>
+'''
+
+
+def mail():
+    return f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
+
+
+def home(lang):
+    t = T[lang]
+    cards = ''.join(
+        f'<div class="card"><svg class="pi" viewBox="0 0 24 24" aria-hidden="true">{PRINCIPLE_ICONS[i]}</svg>'
+        f'<strong>{h}</strong><p>{p}</p></div>' for i, (h, p) in enumerate(t['p']))
+    apps = ''.join(f'''
+  <div class="card app" id="{a['id']}">
+    <img src="/{a['icon']}" alt="">
+    <div>
+      <h3>{a['name']}</h3>
+      <p>{a['desc'][lang]}</p>
+      <div class="links">
+        <span class="pill soon">{t['soon_play']}</span>
+        <span class="pill soon">{t['soon_ios']}</span>
+        <a class="pill" href="{base(lang)}privacy/#{a['id']}">{t['nav_privacy']}</a>
+        <a class="pill" href="{base(lang)}support/#{a['id']}">{t['nav_support']}</a>
+      </div>
+    </div>
+  </div>''' for a in APPS)
+    body = f'''  <h1>{t['hero']}</h1>
+  <p class="lead">{t['lead']}</p>
+  <div class="principles">{cards}</div>
+  <p class="small">{t['ai']}</p>
+  <h2>{t['our_apps']}</h2>{apps}'''
+    return page(lang, 'home', t['home_title'], t['home_desc'], body)
+
+
+def privacy(lang):
+    t = T[lang]
+    dpa = f'<a href="{DPA[lang][1]}">{DPA[lang][0]}</a>'
+    data = ''.join(f'<li><strong>{b}</strong> {x}</li>' for b, x in t['data'])
+    per_app = ''.join(
+        f'<div class="card" id="{a["id"]}"><h3>{a["name"]}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in a['privacy'][lang]) + '</ul></div>'
+        for a in APPS)
+    body = f'''  <h1>{t['priv_title']}</h1>
+  <p class="small">{t['priv_applies'].format(date=UPDATED[lang])}</p>
+  <div class="card"><strong>{t['priv_short_b']}</strong> {t['priv_short']}</div>
+  <h2>{t['who_h']}</h2><p>{t['who'].format(email=mail())}</p>
+  <h2>{t['data_h']}</h2><ul>{data}</ul>
+  <h2>{t['backup_h']}</h2><p>{t['backup']}</p>
+  <h2>{t['perm_h']}</h2><p>{t['perm']}</p>
+  <h2>{t['kids_h']}</h2><p>{t['kids']}</p>
+  <h2>{t['del_h']}</h2><p>{t['dele']}</p>
+  <h2>{t['rights_h']}</h2><p>{t['rights'].format(email=mail(), dpa=dpa)}</p>
+  <h2>{t['change_h']}</h2><p>{t['change']}</p>
+  <h2>{t['per_app']}</h2>
+  {per_app}'''
+    return page(lang, 'privacy', f"{t['priv_title']} · wds-be", t['priv_desc'], body)
+
+
+def support(lang):
+    t = T[lang]
+    faq = ''.join(f'<h3>{q}</h3><p>{a}</p>' for q, a in t['faq'])
+    per_app = ''.join(
+        f'<div class="card" id="{a["id"]}"><h3>{a["name"]}</h3><ul>' + ''.join(f'<li>{x}</li>' for x in a['support'][lang]) + '</ul></div>'
+        for a in APPS)
+    body = f'''  <h1>{t['sup_title']}</h1>
+  <p class="lead">{t['sup_lead'].format(email=mail())}</p>
+  <h2>{t['faq_h']}</h2>
+  {faq}
+  {per_app}'''
+    return page(lang, 'support', f"{t['sup_title']} · wds-be", t['sup_desc'], body)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w', encoding='utf8', newline='\n') as f:
+        f.write(text)
+
+
+if __name__ == '__main__':
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    for lang in LANGS:
+        root = '' if lang == 'nl' else f'{lang}/'
+        write(f'{root}index.html', home(lang))
+        write(f'{root}privacy/index.html', privacy(lang))
+        write(f'{root}support/index.html', support(lang))
+    print('Klaar:', len(LANGS) * 3, "pagina's")

@@ -5,10 +5,10 @@ Per app staat er een kort blok met wat specifiek is voor die app.
 
 | Pagina | Adres (na publicatie) | Gebruik |
 |---|---|---|
-| Startpagina | `https://wds-be.github.io/` | overzicht van je apps |
-| Privacybeleid | `https://wds-be.github.io/privacy/` | **privacybeleid-URL** in Google Play en App Store |
-| Support | `https://wds-be.github.io/support/` | **ondersteunings-URL** in de App Store |
-| Engels | `https://wds-be.github.io/en/…` | dezelfde pagina's in het Engels |
+| Startpagina | `https://apps.wdservices.be/` | overzicht van je apps |
+| Privacybeleid | `https://apps.wdservices.be/privacy/` | **privacybeleid-URL** in Google Play en App Store |
+| Support | `https://apps.wdservices.be/support/` | **ondersteunings-URL** in de App Store |
+| Engels | `https://apps.wdservices.be/en/…` | dezelfde pagina's in het Engels |
 
 ## 1. Gegevens
 
@@ -22,17 +22,19 @@ Pas bij elke wijziging van het privacybeleid de datum bovenaan aan.
 2. Maak een nieuwe **public** repository met als naam exact **`wds-be.github.io`**.
 3. Klik op *uploading an existing file* en sleep de **inhoud** van deze map erin (`index.html`, `style.css`,
    en de mappen `privacy`, `support`, `en`, `img`). Klik op *Commit changes*.
-4. Na een minuutje staat de site op `https://wds-be.github.io/`.
+4. Na een minuutje staat de site op `https://apps.wdservices.be/`.
    (Controleer zo nodig bij *Settings → Pages* dat de bron *Deploy from a branch* / `main` is.)
 
-## 3. Een nieuwe app toevoegen
+## 3. Teksten aanpassen of een app toevoegen
 
-- Kopieer op de startpagina's (`index.html`, `en/index.html`) het blok `<div class="card app" id="travelpin">`
-  en pas naam, icoon (in `img/`) en tekst aan.
-- Voeg in `privacy/` en `support/` (en de Engelse versies) een blok toe met de diensten en rechten die die app
-  gebruikt. Pas de datum bovenaan het privacybeleid aan.
-- Staat een app in de store? Vervang dan `<span class="pill soon">…binnenkort</span>` door een link naar de store.
+Alle pagina's (5 talen: nl, en, fr, de, es) worden gemaakt door `build.py`. Pas de teksten daar aan
+(of voeg een app toe aan `APPS`, met het icoon in `img/`) en voer uit:
 
+```powershell
+python build.py
+```
+
+Commit en push daarna; de site staat binnen een minuut online.
 ## Later: eigen domein
 
 Wil je later een eigen adres (bv. `wds.be`), dan kan dat gratis via *Settings → Pages → Custom domain*. Doe dat
