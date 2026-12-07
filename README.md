@@ -12,9 +12,15 @@ Per app staat er een kort blok met wat specifiek is voor die app.
 
 ## 1. Gegevens
 
-Contactadres: wdsbe.apps@gmail.com. Wil je later de naam en rechtsvorm van je zaak, het adres of het
-ondernemingsnummer toevoegen, zet die dan in `privacy/index.html` en `en/privacy/index.html` bij "Wie zijn wij".
-Pas bij elke wijziging van het privacybeleid de datum bovenaan aan.
+Bovenaan `build.py` staan de gegevens die op elke pagina komen: `EMAIL` (apps@wdservices.be), `COMPANY`
+(WD-Services BV) en `VAT` (ondernemingsnummer/btw). Adres en telefoon staan bewust **niet** op de site; ze zijn
+op te zoeken in de KBO. Pas bij elke wijziging van het privacybeleid `UPDATED` (de datum bovenaan) aan.
+
+## Merkicoon
+
+`node icon.mjs` tekent het wds-be-icoon (`img/wds-be.svg` en de PNG's) in de huisstijl van de apps:
+blauw verloop, witte vorm met schaduw, illustratie in enkel TravelPin-blauw, -groen en -oranje.
+Het heeft `@resvg/resvg-js` nodig; dat wordt gevonden in de map `DartMetrics` naast `TravelPin`.
 
 ## 2. Publiceren op GitHub (eenmalig, ±10 minuten)
 

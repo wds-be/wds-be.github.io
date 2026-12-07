@@ -10,9 +10,14 @@ import html
 import os
 
 SITE = 'https://apps.wdservices.be'
-EMAIL = 'wdsbe.apps@gmail.com'
-UPDATED = {'nl': '30 november 2026', 'en': '30 November 2026', 'fr': '30 novembre 2026',
-           'de': '30. November 2026', 'es': '30 de noviembre de 2026'}
+EMAIL = 'apps@wdservices.be'
+# Bedrijfsgegevens (zoals in de KBO). Adres en telefoon bewust NIET op de site (staan in de KBO).
+COMPANY = 'WD-Services BV'
+VAT = 'BE 0694.667.478'
+COUNTRY = {'nl': 'België', 'en': 'Belgium', 'fr': 'Belgique', 'de': 'Belgien', 'es': 'Bélgica'}
+UPDATED = {'nl': '7 december 2026', 'en': '7 December 2026', 'fr': '7 décembre 2026',
+           'de': '7. Dezember 2026', 'es': '7 de diciembre de 2026'}
+GITHUB_PRIVACY = 'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement'
 
 LANGS = ['nl', 'en', 'fr', 'de', 'es']
 LANG_NAMES = {'nl': 'Nederlands', 'en': 'English', 'fr': 'Français', 'de': 'Deutsch', 'es': 'Español'}
@@ -42,7 +47,7 @@ T = {
     priv_applies='Geldt voor alle apps van wds-be · Laatst bijgewerkt: {date}',
     priv_short_b='Kort samengevat: onze apps verzamelen geen persoonsgegevens.',
     priv_short='Er is geen account, geen reclame, geen analytics en geen tracking. Alles wat je in een app invult, blijft op je eigen toestel. Wij ontvangen er niets van en kunnen het dus ook niet bekijken, delen of verkopen.',
-    who_h='Wie zijn wij', who='De apps worden uitgegeven door <strong>wds-be</strong> (België), {email}.',
+    who_h='Wie zijn wij', who='De apps worden uitgegeven door <strong>wds-be</strong>, een merk van <strong>{company}</strong> ({country}). Ondernemingsnummer en btw: {vat}. Contact: {email}.<br>{company} is verantwoordelijk voor de verwerking van de beperkte gegevens die hieronder bij "Als je ons mailt" en "Deze website" staan.',
     data_h='Wat er met je gegevens gebeurt',
     data=[('Lokaal bewaard.', 'Wat je invult, wordt enkel op je toestel opgeslagen, in de opslag van de app.'),
           ('Geen servers van ons.', 'Onze apps sturen niets naar ons. Wij hebben geen database met gebruikers.'),
@@ -56,11 +61,13 @@ T = {
     kids_h='Kinderen', kids='Onze apps zijn niet speciaal voor kinderen gemaakt en verzamelen van niemand persoonsgegevens.',
     del_h='Je gegevens verwijderen', dele='Verwijder de gegevens in de app zelf, of verwijder de app. Bij ons is er niets te verwijderen.',
     rights_h='Je rechten (AVG/GDPR)',
-    rights='Omdat wij geen persoonsgegevens van je verwerken, hebben wij ook niets om in te zien, te verbeteren of te wissen. Heb je toch een vraag, mail dan naar {email}. Je kan ook altijd een klacht indienen bij de {dpa}.',
+    rights='Onze apps verwerken geen persoonsgegevens van je, dus daar is niets in te zien, te verbeteren of te wissen. Voor je mails aan ons kan je inzage, verbetering of verwijdering vragen via {email}. Je kan ook altijd een klacht indienen bij de {dpa}.',
+    mail_h='Als je ons mailt', mail='Mail je ons voor support of met een vraag, dan krijgen we je e-mailadres en wat je schrijft. Dat gebruiken we enkel om je te antwoorden, nooit voor reclame, en we geven het aan niemand door. We bewaren je mail tot je vraag afgehandeld is en daarna hoogstens 12 maanden. De grondslag is je eigen verzoek en ons gerechtvaardigd belang om je te helpen.',
+    site_h='Deze website', site='Deze website gebruikt geen cookies, geen analytics en laadt geen lettertypes of scripts van andere partijen. Ze wordt gehost via GitHub Pages (GitHub, Inc.), dat technische gegevens zoals je IP-adres kan registreren om de dienst veilig te laten werken. Zie het <a href="{github}">privacybeleid van GitHub</a>.',
     change_h='Wijzigingen', change='Passen we dit beleid aan, dan vind je de nieuwe versie altijd op deze pagina, met de datum bovenaan.',
     per_app='Per app',
     sup_title='Support', sup_desc='Hulp en contact voor de apps van wds-be.',
-    sup_lead='Een vraag, een fout gevonden of een idee? Mail naar {email} en vermeld welke app en welk toestel je gebruikt.',
+    sup_lead='Een vraag, een fout gevonden of een idee? Mail naar {email}. Vermeld welke app je gebruikt, welk toestel en welke versie van Android of iOS. We antwoorden meestal binnen enkele werkdagen.',
     faq_h='Veelgestelde vragen',
     faq=[('Hoe zet ik mijn gegevens over naar een nieuwe gsm?', 'Maak in de app een back-up (meestal via Instellingen), bewaar het bestand bijvoorbeeld in Google Drive of iCloud, installeer de app op je nieuwe toestel en zet daar de back-up terug.'),
          ('Kunnen jullie mijn gegevens terugzetten?', 'Nee. Onze apps sturen niets naar ons, dus wij hebben geen kopie. Maak daarom zelf geregeld een back-up.'),
@@ -82,7 +89,7 @@ T = {
     priv_applies='Applies to all wds-be apps · Last updated: {date}',
     priv_short_b='In short: our apps collect no personal data.',
     priv_short='There is no account, no advertising, no analytics and no tracking. Everything you enter in an app stays on your own device. We receive none of it, so we cannot view, share or sell it.',
-    who_h='Who we are', who='The apps are published by <strong>wds-be</strong> (Belgium), {email}.',
+    who_h='Who we are', who='The apps are published by <strong>wds-be</strong>, a brand of <strong>{company}</strong> ({country}). Company and VAT number: {vat}. Contact: {email}.<br>{company} is the controller for the limited data described below under "If you email us" and "This website".',
     data_h='What happens to your data',
     data=[('Stored locally.', "What you enter is only saved on your device, in the app's storage."),
           ('No servers of ours.', 'Our apps send nothing to us. We have no user database.'),
@@ -96,11 +103,13 @@ T = {
     kids_h='Children', kids='Our apps are not specifically made for children and collect no personal data from anyone.',
     del_h='Deleting your data', dele='Delete the data in the app itself, or delete the app. There is nothing to delete on our side.',
     rights_h='Your rights (GDPR)',
-    rights='Because we do not process your personal data, we have nothing to access, correct or erase. If you still have a question, email {email}. You can always lodge a complaint with the {dpa}.',
+    rights='Our apps do not process your personal data, so there is nothing there to access, correct or erase. For emails you sent us, you can ask for access, correction or deletion via {email}. You can always lodge a complaint with the {dpa}.',
+    mail_h='If you email us', mail='If you email us for support or with a question, we receive your email address and what you write. We only use it to reply to you, never for marketing, and we do not pass it on to anyone. We keep your email until your question is handled and then for at most 12 months. The legal basis is your own request and our legitimate interest in helping you.',
+    site_h='This website', site='This website uses no cookies, no analytics and loads no fonts or scripts from other parties. It is hosted on GitHub Pages (GitHub, Inc.), which may log technical data such as your IP address to keep the service secure. See the <a href="{github}">GitHub privacy statement</a>.',
     change_h='Changes', change='If we change this policy, the new version will always be on this page, with the date at the top.',
     per_app='Per app',
     sup_title='Support', sup_desc='Help and contact for wds-be apps.',
-    sup_lead='A question, a bug or an idea? Email {email} and mention which app and device you use.',
+    sup_lead='A question, a bug or an idea? Email {email}. Please mention which app, which device and which version of Android or iOS you use. We usually reply within a few working days.',
     faq_h='Frequently asked questions',
     faq=[('How do I move my data to a new phone?', 'Make a backup in the app (usually under Settings), save the file in for example Google Drive or iCloud, install the app on your new device and restore the backup there.'),
          ('Can you restore my data?', 'No. Our apps send nothing to us, so we have no copy. Please make a backup regularly.'),
@@ -122,7 +131,7 @@ T = {
     priv_applies='S’applique à toutes les apps wds-be · Dernière mise à jour : {date}',
     priv_short_b='En bref : nos apps ne collectent aucune donnée personnelle.',
     priv_short='Pas de compte, pas de publicité, pas d’analytics et pas de pistage. Tout ce que vous saisissez reste sur votre appareil. Nous n’en recevons rien et ne pouvons donc ni le consulter, ni le partager, ni le vendre.',
-    who_h='Qui sommes-nous', who='Les apps sont publiées par <strong>wds-be</strong> (Belgique), {email}.',
+    who_h='Qui sommes-nous', who='Les apps sont publiées par <strong>wds-be</strong>, une marque de <strong>{company}</strong> ({country}). Numéro d’entreprise et TVA : {vat}. Contact : {email}.<br>{company} est responsable du traitement des données limitées décrites ci-dessous sous « Si vous nous écrivez » et « Ce site web ».',
     data_h='Ce qu’il advient de vos données',
     data=[('Enregistrées localement.', 'Ce que vous saisissez est uniquement enregistré sur votre appareil, dans le stockage de l’app.'),
           ('Aucun serveur chez nous.', 'Nos apps ne nous envoient rien. Nous n’avons aucune base de données d’utilisateurs.'),
@@ -136,11 +145,13 @@ T = {
     kids_h='Enfants', kids='Nos apps ne sont pas spécialement conçues pour les enfants et ne collectent de données personnelles de personne.',
     del_h='Supprimer vos données', dele='Supprimez les données dans l’app elle-même, ou supprimez l’app. Il n’y a rien à supprimer chez nous.',
     rights_h='Vos droits (RGPD)',
-    rights='Comme nous ne traitons pas vos données personnelles, nous n’avons rien à consulter, corriger ou effacer. Pour toute question, écrivez à {email}. Vous pouvez toujours introduire une plainte auprès de l’{dpa}.',
+    rights='Nos apps ne traitent pas vos données personnelles : il n’y a donc rien à consulter, corriger ou effacer. Pour vos e-mails, vous pouvez demander l’accès, la rectification ou la suppression via {email}. Vous pouvez toujours introduire une plainte auprès de l’{dpa}.',
+    mail_h='Si vous nous écrivez', mail='Si vous nous écrivez pour du support ou une question, nous recevons votre adresse e-mail et votre message. Nous les utilisons uniquement pour vous répondre, jamais à des fins publicitaires, et nous ne les transmettons à personne. Nous conservons votre e-mail jusqu’au traitement de votre question, puis au maximum 12 mois. La base légale est votre propre demande et notre intérêt légitime à vous aider.',
+    site_h='Ce site web', site='Ce site n’utilise pas de cookies ni d’analytics et ne charge aucune police ni aucun script de tiers. Il est hébergé via GitHub Pages (GitHub, Inc.), qui peut enregistrer des données techniques comme votre adresse IP pour la sécurité du service. Voir la <a href="{github}">déclaration de confidentialité de GitHub</a>.',
     change_h='Modifications', change='Si nous modifions cette politique, la nouvelle version se trouvera toujours sur cette page, avec la date en haut.',
     per_app='Par app',
     sup_title='Support', sup_desc='Aide et contact pour les apps wds-be.',
-    sup_lead='Une question, un bug ou une idée ? Écrivez à {email} en précisant l’app et l’appareil que vous utilisez.',
+    sup_lead='Une question, un bug ou une idée ? Écrivez à {email} en précisant l’app, l’appareil et la version d’Android ou d’iOS. Nous répondons généralement en quelques jours ouvrables.',
     faq_h='Questions fréquentes',
     faq=[('Comment transférer mes données vers un nouveau téléphone ?', 'Faites une sauvegarde dans l’app (généralement dans Réglages), enregistrez le fichier par exemple dans Google Drive ou iCloud, installez l’app sur votre nouvel appareil et restaurez-y la sauvegarde.'),
          ('Pouvez-vous restaurer mes données ?', 'Non. Nos apps ne nous envoient rien, nous n’en avons donc aucune copie. Faites régulièrement une sauvegarde.'),
@@ -162,7 +173,7 @@ T = {
     priv_applies='Gilt für alle Apps von wds-be · Zuletzt aktualisiert: {date}',
     priv_short_b='Kurz gesagt: Unsere Apps sammeln keine personenbezogenen Daten.',
     priv_short='Es gibt kein Konto, keine Werbung, keine Analyse und kein Tracking. Alles, was du in einer App eingibst, bleibt auf deinem Gerät. Wir erhalten davon nichts und können es daher weder einsehen noch weitergeben oder verkaufen.',
-    who_h='Wer wir sind', who='Die Apps werden von <strong>wds-be</strong> (Belgien) herausgegeben, {email}.',
+    who_h='Wer wir sind', who='Die Apps werden von <strong>wds-be</strong> herausgegeben, einer Marke der <strong>{company}</strong> ({country}). Unternehmens- und USt-Nummer: {vat}. Kontakt: {email}.<br>{company} ist verantwortlich für die Verarbeitung der wenigen Daten, die unten unter „Wenn du uns schreibst“ und „Diese Website“ beschrieben sind.',
     data_h='Was mit deinen Daten passiert',
     data=[('Lokal gespeichert.', 'Was du eingibst, wird nur auf deinem Gerät im Speicher der App gespeichert.'),
           ('Keine eigenen Server.', 'Unsere Apps senden uns nichts. Wir haben keine Benutzerdatenbank.'),
@@ -176,11 +187,13 @@ T = {
     kids_h='Kinder', kids='Unsere Apps sind nicht speziell für Kinder gemacht und sammeln von niemandem personenbezogene Daten.',
     del_h='Deine Daten löschen', dele='Lösche die Daten in der App selbst oder lösche die App. Bei uns gibt es nichts zu löschen.',
     rights_h='Deine Rechte (DSGVO)',
-    rights='Da wir keine personenbezogenen Daten von dir verarbeiten, haben wir nichts einzusehen, zu berichtigen oder zu löschen. Hast du trotzdem eine Frage, schreibe an {email}. Du kannst dich jederzeit bei der {dpa} beschweren.',
+    rights='Unsere Apps verarbeiten keine personenbezogenen Daten von dir, daher gibt es dort nichts einzusehen, zu berichtigen oder zu löschen. Für deine E-Mails an uns kannst du Auskunft, Berichtigung oder Löschung über {email} verlangen. Du kannst dich jederzeit bei der {dpa} beschweren.',
+    mail_h='Wenn du uns schreibst', mail='Wenn du uns für Support oder mit einer Frage schreibst, erhalten wir deine E-Mail-Adresse und deine Nachricht. Wir nutzen sie nur, um dir zu antworten, nie für Werbung, und geben sie an niemanden weiter. Wir bewahren deine E-Mail auf, bis deine Frage erledigt ist, und danach höchstens 12 Monate. Rechtsgrundlage ist deine eigene Anfrage und unser berechtigtes Interesse, dir zu helfen.',
+    site_h='Diese Website', site='Diese Website verwendet keine Cookies und keine Analyse und lädt keine Schriften oder Skripte von Dritten. Sie wird über GitHub Pages (GitHub, Inc.) bereitgestellt, das technische Daten wie deine IP-Adresse protokollieren kann, um den Dienst sicher zu betreiben. Siehe die <a href="{github}">Datenschutzerklärung von GitHub</a>.',
     change_h='Änderungen', change='Ändern wir diese Erklärung, findest du die neue Version immer auf dieser Seite, mit dem Datum oben.',
     per_app='Pro App',
     sup_title='Support', sup_desc='Hilfe und Kontakt für die Apps von wds-be.',
-    sup_lead='Eine Frage, ein Fehler oder eine Idee? Schreibe an {email} und nenne die App und dein Gerät.',
+    sup_lead='Eine Frage, ein Fehler oder eine Idee? Schreibe an {email} und nenne die App, dein Gerät und die Android- oder iOS-Version. Wir antworten meist innerhalb weniger Werktage.',
     faq_h='Häufige Fragen',
     faq=[('Wie übertrage ich meine Daten auf ein neues Handy?', 'Erstelle in der App eine Sicherung (meist unter Einstellungen), speichere die Datei zum Beispiel in Google Drive oder iCloud, installiere die App auf dem neuen Gerät und stelle dort die Sicherung wieder her.'),
          ('Könnt ihr meine Daten wiederherstellen?', 'Nein. Unsere Apps senden uns nichts, daher haben wir keine Kopie. Erstelle bitte regelmäßig eine Sicherung.'),
@@ -202,7 +215,7 @@ T = {
     priv_applies='Se aplica a todas las apps de wds-be · Última actualización: {date}',
     priv_short_b='En resumen: nuestras apps no recopilan datos personales.',
     priv_short='No hay cuenta, ni publicidad, ni analíticas, ni rastreo. Todo lo que introduces en una app se queda en tu dispositivo. No recibimos nada, así que no podemos verlo, compartirlo ni venderlo.',
-    who_h='Quiénes somos', who='Las apps las publica <strong>wds-be</strong> (Bélgica), {email}.',
+    who_h='Quiénes somos', who='Las apps las publica <strong>wds-be</strong>, una marca de <strong>{company}</strong> ({country}). Número de empresa e IVA: {vat}. Contacto: {email}.<br>{company} es responsable del tratamiento de los pocos datos descritos abajo en «Si nos escribes» y «Este sitio web».',
     data_h='Qué pasa con tus datos',
     data=[('Guardados localmente.', 'Lo que introduces solo se guarda en tu dispositivo, en el almacenamiento de la app.'),
           ('Sin servidores propios.', 'Nuestras apps no nos envían nada. No tenemos base de datos de usuarios.'),
@@ -216,11 +229,13 @@ T = {
     kids_h='Niños', kids='Nuestras apps no están hechas especialmente para niños y no recopilan datos personales de nadie.',
     del_h='Borrar tus datos', dele='Borra los datos en la propia app o elimina la app. No hay nada que borrar por nuestra parte.',
     rights_h='Tus derechos (RGPD)',
-    rights='Como no tratamos tus datos personales, no tenemos nada que consultar, corregir o borrar. Si aun así tienes una pregunta, escribe a {email}. Siempre puedes presentar una reclamación ante la {dpa}.',
+    rights='Nuestras apps no tratan tus datos personales, así que ahí no hay nada que consultar, corregir o borrar. Para los correos que nos envíes, puedes pedir acceso, rectificación o supresión en {email}. Siempre puedes presentar una reclamación ante la {dpa}.',
+    mail_h='Si nos escribes', mail='Si nos escribes para pedir ayuda o con una pregunta, recibimos tu dirección de correo y lo que escribes. Solo lo usamos para responderte, nunca para publicidad, y no lo cedemos a nadie. Guardamos tu correo hasta resolver tu pregunta y después como máximo 12 meses. La base legal es tu propia solicitud y nuestro interés legítimo en ayudarte.',
+    site_h='Este sitio web', site='Este sitio no usa cookies ni analíticas y no carga fuentes ni scripts de terceros. Está alojado en GitHub Pages (GitHub, Inc.), que puede registrar datos técnicos como tu dirección IP para mantener el servicio seguro. Consulta la <a href="{github}">declaración de privacidad de GitHub</a>.',
     change_h='Cambios', change='Si cambiamos esta política, la nueva versión estará siempre en esta página, con la fecha arriba.',
     per_app='Por app',
     sup_title='Soporte', sup_desc='Ayuda y contacto para las apps de wds-be.',
-    sup_lead='¿Una pregunta, un error o una idea? Escribe a {email} e indica qué app y qué dispositivo usas.',
+    sup_lead='¿Una pregunta, un error o una idea? Escribe a {email} e indica qué app, qué dispositivo y qué versión de Android o iOS usas. Solemos responder en pocos días laborables.',
     faq_h='Preguntas frecuentes',
     faq=[('¿Cómo paso mis datos a un móvil nuevo?', 'Haz una copia de seguridad en la app (normalmente en Ajustes), guarda el archivo por ejemplo en Google Drive o iCloud, instala la app en el nuevo dispositivo y restaura allí la copia.'),
          ('¿Podéis recuperar mis datos?', 'No. Nuestras apps no nos envían nada, así que no tenemos ninguna copia. Haz copias de seguridad con regularidad.'),
@@ -367,11 +382,13 @@ def page(lang, section, title, desc, body):
 <link rel="canonical" href="{SITE}{base(lang)}{sub}">
 {alternates}
 <link rel="stylesheet" href="/style.css">
-<link rel="icon" href="/img/travelpin.png">
+<link rel="icon" href="/img/wds-be.svg" type="image/svg+xml">
+<link rel="icon" href="/img/wds-be-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/wds-be-180.png">
 </head>
 <body>
 <header><div class="wrap">
-  <a class="brand" href="{base(lang)}">wds<span>-be</span></a>
+  <a class="brand" href="{base(lang)}"><img class="logo" src="/img/wds-be.svg" alt="" width="28" height="28"><b>wds<span>-be</span></b></a>
   <nav>{nav}
     <select class="lang" aria-label="Language" onchange="location.href=this.value">{langs}</select>
   </nav>
@@ -379,7 +396,7 @@ def page(lang, section, title, desc, body):
 <main><div class="wrap">
 {body}
 </div></main>
-<footer><div class="wrap">wds-be · <a href="mailto:{EMAIL}">{EMAIL}</a></div></footer>
+<footer><div class="wrap">wds-be · {COMPANY} · {VAT} · <a href="mailto:{EMAIL}">{EMAIL}</a></div></footer>
 </body>
 </html>
 '''
@@ -426,10 +443,12 @@ def privacy(lang):
     body = f'''  <h1>{t['priv_title']}</h1>
   <p class="small">{t['priv_applies'].format(date=UPDATED[lang])}</p>
   <div class="card"><strong>{t['priv_short_b']}</strong> {t['priv_short']}</div>
-  <h2>{t['who_h']}</h2><p>{t['who'].format(email=mail())}</p>
+  <h2>{t['who_h']}</h2><p>{t['who'].format(email=mail(), company=COMPANY, country=COUNTRY[lang], vat=VAT)}</p>
   <h2>{t['data_h']}</h2><ul>{data}</ul>
   <h2>{t['backup_h']}</h2><p>{t['backup']}</p>
   <h2>{t['perm_h']}</h2><p>{t['perm']}</p>
+  <h2>{t['mail_h']}</h2><p>{t['mail']}</p>
+  <h2>{t['site_h']}</h2><p>{t['site'].format(github=GITHUB_PRIVACY)}</p>
   <h2>{t['kids_h']}</h2><p>{t['kids']}</p>
   <h2>{t['del_h']}</h2><p>{t['dele']}</p>
   <h2>{t['rights_h']}</h2><p>{t['rights'].format(email=mail(), dpa=dpa)}</p>
