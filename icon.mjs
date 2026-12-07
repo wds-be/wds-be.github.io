@@ -6,7 +6,7 @@
 // Gebruik (heeft @resvg/resvg-js nodig, bv. uit de map DartMetrics):
 //   node icon.mjs
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -52,13 +52,57 @@ const defs = `<defs>
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${defs}<rect width="1024" height="1024" rx="224" fill="url(#bg)"/>${art}</svg>`;
 
+// ---------- Google Play-ontwikkelaarspagina
+// Ontwikkelaarsicoon: 512x512, vierkant (Google rondt zelf af)
+const devIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">${defs}<rect width="1024" height="1024" fill="url(#bg)"/>${art}</svg>`;
+
+// Kopafbeelding: 4096x2304 (16:9). Op smalle schermen snijdt Google de zijkanten weg,
+// dus logo en tekst staan samen in het midden.
+const HW = 4096;
+const HH = 2304;
+const K = 1.7; // schaal van de witte tegel (520 -> 884 px)
+const tileSize = W * K;
+const textW = 1450; // breedte van "wds-be" op 440 px (Segoe UI Bold)
+const gap = 170;
+const X0 = (HW - (tileSize + gap + textW)) / 2;
+const Y0 = (HH - tileSize) / 2;
+const TX = X0 + tileSize + gap;
+// Zachte, doorschijnende tegels als achtergrondpatroon (zoals de witte lijnen in de iconen)
+const deco = [
+  [180, 220, 420], [3480, 160, 460], [3720, 1640, 380], [260, 1700, 360], [1500, 1960, 240], [2650, 120, 260],
+]
+  .map(([x, y, s]) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * 0.23}" fill="#FFFFFF" fill-opacity="0.07"/>`)
+  .join('');
+const header = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${HW} ${HH}" width="${HW}" height="${HH}">${defs}
+  <rect width="${HW}" height="${HH}" fill="url(#bg)"/>
+  ${deco}
+  <g transform="translate(${X0 - W0 * K} ${Y0 - W0 * K}) scale(${K})">${art}</g>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#FFFFFF">
+    <text x="${TX}" y="${HH / 2 + 40}" font-size="440" font-weight="700" letter-spacing="-8">wds<tspan fill="#BFE9FF">-be</tspan></text>
+    <text x="${TX + 12}" y="${HH / 2 + 250}" font-size="138" font-weight="600" fill-opacity="0.95">Free · Quality · Local</text>
+  </g>
+</svg>`;
+
 writeFileSync('img/wds-be.svg', svg);
 console.log('  img/wds-be.svg');
 if (!Resvg) {
   console.log('  (@resvg/resvg-js niet gevonden: enkel de SVG gemaakt)');
 } else {
-  for (const [file, w] of [['img/wds-be.png', 512], ['img/wds-be-180.png', 180], ['img/wds-be-32.png', 32]]) {
-    writeFileSync(file, new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng());
+  const font = {
+    loadSystemFonts: true,
+    fontFiles: ['C:/Windows/Fonts/segoeui.ttf', 'C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/seguisb.ttf'],
+    defaultFontFamily: 'Segoe UI',
+  };
+  const out = [
+    ['img/wds-be.png', svg, 512],
+    ['img/wds-be-180.png', svg, 180],
+    ['img/wds-be-32.png', svg, 32],
+    ['brand/play-ontwikkelaarsicoon-512.png', devIcon, 512],
+    ['brand/play-kopafbeelding-4096x2304.png', header, HW],
+  ];
+  mkdirSync('brand', { recursive: true });
+  for (const [file, src, w] of out) {
+    writeFileSync(file, new Resvg(src, { fitTo: { mode: 'width', value: w }, font }).render().asPng());
     console.log('  ' + file);
   }
 }
