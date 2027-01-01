@@ -57,6 +57,7 @@ h3 { font-size: 17px; margin: 20px 0 4px; }
 .links { display: flex; gap: 8px; flex-wrap: wrap; font-size: 14px; }
 .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); text-decoration: none; font-weight: 600; }
 .pill.soon { background: transparent; border: 1px solid var(--border); color: var(--muted); font-weight: 500; }
+.pill.store { background: var(--primary); color: var(--card); }
 .small { font-size: 14px; color: var(--muted); }
 ul { padding-left: 22px; }
 li { margin: 4px 0; }

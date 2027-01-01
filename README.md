@@ -14,7 +14,9 @@ Per app staat er een kort blok met wat specifiek is voor die app.
 
 Bovenaan `build.py` staan de gegevens die op elke pagina komen: `EMAIL` (apps@wdservices.be), `COMPANY`
 (WD-Services BV) en `VAT` (ondernemingsnummer/btw). Adres en telefoon staan bewust **niet** op de site; ze zijn
-op te zoeken in de KBO. Pas bij elke wijziging van het privacybeleid `UPDATED` (de datum bovenaan) aan.
+op te zoeken in de KBO. Het e-mailadres staat bewust enkel onderaan
+de supportpagina en één keer in het privacybeleid. Staat een app in een store, vul dan bij die app in `APPS` de link
+(`play` of `ios`) in; zolang die `None` is, toont de site "binnenkort". Pas bij elke wijziging van het privacybeleid `UPDATED` (de datum bovenaan) aan.
 
 ## Merkicoon
 
